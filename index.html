@@ -1,1251 +1,921 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MesaÁgil | Software de Comandas Digitales y Control para Restaurantes</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        .receipt-edge {
-            background-image: linear-gradient(135deg, #ffffff 50%, transparent 50%), linear-gradient(225deg, #ffffff 50%, transparent 50%);
-            background-position: bottom left, bottom left;
-            background-size: 16px 16px;
-            background-repeat: repeat-x;
-        }
-        @keyframes slideUpFade {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .toast-enter {
-            animation: slideUpFade 0.25s ease-out forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MesaÁgil — Software de Comandas Digitales para Restaurantes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s ease-out forwards; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+<body class="bg-slate-50 text-slate-800 antialiased">
 
-    <!-- ================= NAVBAR ================= -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16 md:h-20">
-                <!-- Logo -->
-                <a href="#" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-sm group-hover:bg-emerald-600 transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="text-xl font-extrabold tracking-tight text-slate-900">Mesa<span class="text-emerald-600">Ágil</span></span>
-                        <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">GastroTech</span>
-                    </div>
-                </a>
+  <!-- Toast de Notificación -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-                <!-- Links Desktop -->
-                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-                    <a href="#beneficios" class="hover:text-slate-900 transition-colors">Beneficios</a>
-                    <a href="#modulos" class="hover:text-slate-900 transition-colors">Módulos</a>
-                    <a href="#demo" class="text-emerald-600 font-semibold hover:text-emerald-700 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                        Demo en Vivo
-                    </a>
-                </nav>
-
-                <!-- CTA Button -->
-                <div class="flex items-center gap-3">
-                    <a href="#contacto" class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-emerald-600 rounded-xl shadow-sm transition-all duration-200">
-                        Solicitar Demo
-                    </a>
-                </div>
-            </div>
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          M
         </div>
-    </header>
+        <span class="font-extrabold text-xl tracking-tight text-slate-900">Mesa<span class="text-emerald-600">Ágil</span></span>
+      </a>
 
-    <!-- ================= HERO SECTION ================= -->
-    <section class="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28 bg-white border-b border-slate-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="max-w-3xl mx-auto text-center">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-xs font-semibold mb-6">
-                    <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                    Software diseñado para restaurantes, fondas y cafeterías
-                </div>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+        <a href="#beneficios" class="hover:text-emerald-600 transition">¿Por qué digitalizar?</a>
+        <a href="#modulos" class="hover:text-emerald-600 transition">Módulos del Sistema</a>
+        <a href="#demo" class="hover:text-emerald-600 transition font-semibold text-emerald-700">Simulador en Vivo</a>
+        <a href="#contacto" class="hover:text-emerald-600 transition">Contacto</a>
+      </nav>
 
-                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.12] mb-6">
-                    Adiós a las comandas de papel y a los <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500">errores en cocina.</span>
-                </h1>
+      <div class="flex items-center gap-3">
+        <span id="db-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Nube Conectada
+        </span>
+        <a href="#demo" class="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition">
+          Probar Demo
+        </a>
+        <a href="#contacto" class="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg shadow-sm transition">
+          Solicitar Información
+        </a>
+      </div>
+    </div>
+  </header>
 
-                <p class="text-lg sm:text-xl text-slate-600 leading-relaxed mb-10 max-w-2xl mx-auto">
-                    Digitaliza la operación de tu local en tiempo real. Control visual de mesas disponibles y ocupadas, envío instantáneo a cocina y tickets exactos al cierre de cada cuenta.
-                </p>
-
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <a href="#demo" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 text-base font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-2xl shadow-lg shadow-emerald-600/20 transition-all">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        Probar Simulador Interactivo
-                    </a>
-                    <a href="#modulos" class="w-full sm:w-auto inline-flex items-center justify-center px-7 py-4 text-base font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 rounded-2xl transition-all">
-                        Conocer los 3 módulos
-                    </a>
-                </div>
-
-                <!-- Indicadores de confianza -->
-                <div class="mt-12 pt-8 border-t border-slate-100 grid grid-cols-3 gap-4 max-w-lg mx-auto text-center">
-                    <div>
-                        <p class="text-2xl font-extrabold text-slate-900">0%</p>
-                        <p class="text-xs text-slate-500 font-medium mt-0.5">Comandas extraviadas</p>
-                    </div>
-                    <div>
-                        <p class="text-2xl font-extrabold text-emerald-600">3x</p>
-                        <p class="text-xs text-slate-500 font-medium mt-0.5">Más rápido en cocina</p>
-                    </div>
-                    <div>
-                        <p class="text-2xl font-extrabold text-slate-900">100%</p>
-                        <p class="text-xs text-slate-500 font-medium mt-0.5">Control de ingresos</p>
-                    </div>
-                </div>
-            </div>
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold uppercase tracking-wide">
+          Software Gastronómico a la Medida
         </div>
-    </section>
-
-    <!-- ================= BENEFICIOS: PAPEL VS MESAÁGIL ================= -->
-    <section id="beneficios" class="py-20 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-14">
-                <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">Transformación Operativa</span>
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">¿Por qué dejar atrás las libretas de papel?</h2>
-                <p class="text-slate-600 mt-3">En horas pico, el papel genera cuellos de botella, platillos equivocados y fugas de dinero.</p>
-            </div>
-
-            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-                <!-- Card: Papel -->
-                <div class="bg-white rounded-3xl p-8 border border-rose-100 shadow-sm">
-                    <div class="flex items-center gap-3 mb-6">
-                        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-slate-900">Operación con Comandas en Papel</h3>
-                    </div>
-                    <ul class="space-y-4 text-slate-600 text-sm sm:text-base">
-                        <li class="flex items-start gap-3">
-                            <span class="text-rose-500 font-bold mt-0.5">✕</span>
-                            <span><strong>Letra ilegible en cocina:</strong> Confusiones con platillos o cantidades que terminan en mermas.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-rose-500 font-bold mt-0.5">✕</span>
-                            <span><strong>Descontrol de mesas:</strong> Los meseros no saben qué mesa acaba de desocuparse o cuál sigue activa.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-rose-500 font-bold mt-0.5">✕</span>
-                            <span><strong>Errores al sumar la cuenta:</strong> Olvido de bebidas extra o postres pedidos a mitad de la comida.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-rose-500 font-bold mt-0.5">✕</span>
-                            <span><strong>Menús desactualizados:</strong> Tachar cartas impresas cada vez que cambia un precio o platillo.</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Card: Solución MesaÁgil -->
-                <div class="bg-slate-900 text-white rounded-3xl p-8 shadow-xl relative overflow-hidden">
-                    <div class="flex items-center gap-3 mb-6">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-white">Con el Sistema MesaÁgil</h3>
-                    </div>
-                    <ul class="space-y-4 text-slate-300 text-sm sm:text-base">
-                        <li class="flex items-start gap-3">
-                            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
-                            <span><strong class="text-white">Croquis visual en tiempo real:</strong> Mesas en <span class="text-emerald-400 font-semibold">Verde (Disponible)</span> y en <span class="text-rose-400 font-semibold">Rojo (Ocupada)</span> al instante.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
-                            <span><strong class="text-white">Comanda directa a cocina:</strong> El cocinero ve únicamente lo que debe preparar, claro y sin precios.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
-                            <span><strong class="text-white">Cuentas dinámicas y exactas:</strong> Agrega o quita platillos en segundos con suma automática y ticket listo.</span>
-                        </li>
-                        <li class="flex items-start gap-3">
-                            <span class="text-emerald-400 font-bold mt-0.5">✓</span>
-                            <span><strong class="text-white">Control total del dueño:</strong> Agrega, edita o elimina platillos del menú y revisa los tickets cobrados por mesa.</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          Adiós a las comandas de papel y a los errores en cocina.
+        </h1>
+        <p class="text-lg text-slate-600 leading-relaxed max-w-2xl">
+          Digitalizamos la operación completa de tu restaurante, cafetería o fonda. Controla en tiempo real qué mesas están <span class="font-semibold text-emerald-600">libres (verde)</span> u <span class="font-semibold text-rose-600">ocupadas (rojo)</span>, envía pedidos directos a cocina y obtén tickets y cortes al instante.
+        </p>
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="#demo" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20 transition flex items-center gap-2">
+            Probar Simulador Interactivo
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+          <a href="#modulos" class="px-6 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition">
+            Conocer los 3 módulos
+          </a>
         </div>
-    </section>
+      </div>
 
-    <!-- ================= LOS 3 MÓDULOS ================= -->
-    <section id="modulos" class="py-20 bg-white border-y border-slate-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-16">
-                <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">Ecosistema Completo</span>
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">Tres perfiles conectados en tiempo real</h2>
-                <p class="text-slate-600 mt-3">Cada área de tu restaurante recibe exactamente la vista que necesita para trabajar sin fricciones.</p>
+      <!-- Tarjeta visual resumen -->
+      <div class="lg:col-span-5">
+        <div class="bg-slate-900 rounded-2xl p-6 text-white shadow-xl border border-slate-800 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <p class="text-xs text-slate-400 uppercase tracking-wider">Estado del Salón en Vivo</p>
+              <p class="text-lg font-bold">Croquis Digital Sincronizado</p>
             </div>
-
-            <div class="grid lg:grid-cols-3 gap-8">
-                <!-- Módulo 1 -->
-                <div class="rounded-3xl border border-slate-200/90 p-7 hover:border-emerald-300 hover:shadow-lg transition-all bg-slate-50/40 flex flex-col justify-between">
-                    <div>
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                        </div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Perfil 01</span>
-                        <h3 class="text-xl font-bold text-slate-900 mt-1 mb-3">Vista Meseros</h3>
-                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                            Croquis interactivo con estados verde y rojo. Toma pedidos, suma nuevos platillos durante la estancia del cliente y emite el ticket final.
-                        </p>
-                    </div>
-                    <ul class="space-y-2.5 text-xs font-medium text-slate-700 border-t border-slate-200/80 pt-5">
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Croquis visual (Verde = Libre / Roja = Ocupada)</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Edición flexible de pedidos en curso</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Cálculo automático y generación de ticket</li>
-                    </ul>
-                </div>
-
-                <!-- Módulo 2 -->
-                <div class="rounded-3xl border border-slate-200/90 p-7 hover:border-amber-300 hover:shadow-lg transition-all bg-slate-50/40 flex flex-col justify-between">
-                    <div>
-                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
-                        </div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Perfil 02</span>
-                        <h3 class="text-xl font-bold text-slate-900 mt-1 mb-3">Monitor de Cocina (KDS)</h3>
-                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                            Pantalla limpia sin precios ni distractores. Cocina visualiza únicamente los platillos y bebidas por preparar con su mesa correspondiente.
-                        </p>
-                    </div>
-                    <ul class="space-y-2.5 text-xs font-medium text-slate-700 border-t border-slate-200/80 pt-5">
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Recepción instantánea de comandas</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Sin precios ni información administrativa</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Botón "Marcar Listo" para despachar</li>
-                    </ul>
-                </div>
-
-                <!-- Módulo 3 -->
-                <div class="rounded-3xl border border-slate-200/90 p-7 hover:border-slate-400 hover:shadow-lg transition-all bg-slate-50/40 flex flex-col justify-between">
-                    <div>
-                        <div class="w-12 h-12 rounded-2xl bg-slate-200 text-slate-800 flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                        </div>
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Perfil 03</span>
-                        <h3 class="text-xl font-bold text-slate-900 mt-1 mb-3">Panel Administrador</h3>
-                        <p class="text-slate-600 text-sm leading-relaxed mb-6">
-                            Gestión completa del menú digital (alta, edición de precios y baja de platillos) y auditoría en vivo de las ventas y tickets por mesa.
-                        </p>
-                    </div>
-                    <ul class="space-y-2.5 text-xs font-medium text-slate-700 border-t border-slate-200/80 pt-5">
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-800"></span> Agregar, editar y eliminar platillos al instante</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-800"></span> Historial detallado de tickets por mesa</li>
-                        <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-slate-800"></span> Control total de ingresos del día</li>
-                    </ul>
-                </div>
+            <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 text-xs font-semibold">Tiempo Real</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-center">
+              <div class="w-3 h-3 rounded-full bg-emerald-400 mx-auto mb-1.5"></div>
+              <p class="font-bold text-sm">Mesa 1</p>
+              <p class="text-[11px] text-emerald-300">Disponible</p>
             </div>
+            <div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-center">
+              <div class="w-3 h-3 rounded-full bg-rose-400 mx-auto mb-1.5 animate-pulse"></div>
+              <p class="font-bold text-sm">Mesa 2</p>
+              <p class="text-[11px] text-rose-300">Ocupada • $285</p>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-center">
+              <div class="w-3 h-3 rounded-full bg-emerald-400 mx-auto mb-1.5"></div>
+              <p class="font-bold text-sm">Mesa 3</p>
+              <p class="text-[11px] text-emerald-300">Disponible</p>
+            </div>
+          </div>
+          <div class="bg-slate-800/80 rounded-xl p-4 space-y-2 text-sm">
+            <div class="flex justify-between text-slate-300">
+              <span>Comanda #104 → Cocina</span>
+              <span class="text-amber-400 font-medium">En preparación</span>
+            </div>
+            <p class="text-xs text-slate-400">2x Tacos al Pastor, 1x Agua de Horchata 1L</p>
+          </div>
         </div>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <!-- ================= DEMO INTERACTIVO EN VIVO ================= -->
-    <section id="demo" class="py-20 bg-slate-900 text-white relative">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-10">
-                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    Simulador Interactivo en Vivo
-                </span>
-                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Pruébalo tú mismo ahora mismo</h2>
-                <p class="text-slate-400 mt-3 text-sm sm:text-base">
-                    Selecciona una <span class="text-emerald-400 font-semibold">mesa verde</span> para ocuparla agregando platillos, o revisa la <span class="text-rose-400 font-semibold">Mesa 2 (ya ocupada de ejemplo)</span>, despacha órdenes en <strong>Cocina</strong> o edita el menú como <strong>Administrador</strong>.
-                </p>
-            </div>
+  <!-- Beneficios: Papel vs Digital -->
+  <section id="beneficios" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <h2 class="text-3xl font-extrabold text-slate-900">¿Por qué dejar las comandas de papel?</h2>
+      <p class="text-slate-600 mt-3">Elimina los cuellos de botella en horas pico y ten claridad absoluta de cada peso que entra a tu negocio.</p>
+    </div>
 
-            <!-- BARRA SUPERIOR DE ADMINISTRADOR -->
-            <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-lg">
-                <div class="flex flex-wrap items-center gap-6">
-                    <div>
-                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Ventas Totales del Día ($ MXN)</p>
-                        <p id="admin-total-sales" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">$0.00 MXN</p>
-                    </div>
-                    <div class="h-9 w-px bg-slate-700"></div>
-                    <div>
-                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Consumo Activo en Salón</p>
-                        <p id="admin-active-sales" class="text-lg sm:text-xl font-bold text-white">$0.00 MXN</p>
-                    </div>
-                    <div class="hidden md:block h-9 w-px bg-slate-700"></div>
-                    <div class="hidden md:block">
-                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Estado de Mesas</p>
-                        <p class="text-sm font-semibold text-slate-200 mt-0.5">
-                            <span id="count-available" class="text-emerald-400">5 Libres</span> · <span id="count-occupied" class="text-rose-400">1 Ocupada</span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Botones de Administrador -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <button type="button" id="btn-open-admin-tickets" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs sm:text-sm font-semibold text-white border border-slate-600 transition-colors cursor-pointer">
-                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        Admin: Tickets por Mesa (<span id="closed-tickets-count">0</span>)
-                    </button>
-                    <button type="button" id="btn-open-admin-menu" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                        Admin: Gestionar Menú
-                    </button>
-                </div>
-            </div>
-
-            <!-- GRID PRINCIPAL DEL SIMULADOR -->
-            <div class="grid lg:grid-cols-12 gap-6 items-start">
-
-                <!-- PANEL IZQUIERDO: VISTA MESEROS (8 columnas en desktop: Croquis + Toma de Pedido) -->
-                <div class="lg:col-span-8 grid md:grid-cols-12 gap-6">
-                    
-                    <!-- 1. CROQUIS DEL RESTAURANTE (5 cols) -->
-                    <div class="md:col-span-5 bg-slate-800/80 border border-slate-700 rounded-3xl p-5 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <h3 class="font-bold text-base text-white flex items-center gap-2">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                                    Croquis del Salón
-                                </h3>
-                            </div>
-                            <div class="flex items-center gap-4 text-xs mb-4 bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-700/70">
-                                <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Disponible
-                                </span>
-                                <span class="flex items-center gap-1.5 text-rose-400 font-medium">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Ocupada
-                                </span>
-                            </div>
-
-                            <!-- Grid de 6 Mesas -->
-                            <div id="floorplan-grid" class="grid grid-cols-2 gap-3">
-                                <!-- Renderizado dinámico con delegación de eventos -->
-                            </div>
-                        </div>
-
-                        <div class="mt-6 pt-3 border-t border-slate-700/70 text-[11px] text-slate-400 flex items-center justify-between">
-                            <span>Vista Meseros</span>
-                            <span class="text-emerald-400 font-semibold">● En línea</span>
-                        </div>
-                    </div>
-
-                    <!-- 2. COMANDA Y MENÚ DE LA MESA SELECCIONADA (7 cols) -->
-                    <div class="md:col-span-7 bg-white text-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between">
-                        <div>
-                            <!-- Cabecera de Mesa Activa -->
-                            <div class="flex items-center justify-between pb-3.5 border-b border-slate-200">
-                                <div>
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Vista Meseros · Comanda</span>
-                                    <h3 id="selected-table-title" class="text-xl font-extrabold text-slate-900">Mesa 1</h3>
-                                </div>
-                                <span id="selected-table-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
-                                    Disponible
-                                </span>
-                            </div>
-
-                            <!-- Selector de Menú Rápido -->
-                            <div class="mt-4">
-                                <div class="flex items-center justify-between mb-2">
-                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Menú Digital (Toca para agregar)</p>
-                                    <span class="text-[11px] text-slate-400">Precios en MXN</span>
-                                </div>
-                                <div id="waiter-menu-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
-                                    <!-- Botones de platillos renderizados por JS -->
-                                </div>
-                            </div>
-
-                            <!-- Lista de Platillos en la Comanda -->
-                            <div class="mt-5">
-                                <div class="flex items-center justify-between mb-2">
-                                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Platillos en esta Mesa</p>
-                                    <span id="order-items-count" class="text-xs font-semibold text-slate-500">0 artículos</span>
-                                </div>
-                                <div id="current-order-list" class="bg-slate-50 rounded-2xl p-3 min-h-[145px] max-h-52 overflow-y-auto border border-slate-200/80 space-y-2">
-                                    <!-- Items de la comanda -->
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Total y Botón Cerrar Cuenta -->
-                        <div class="mt-5 pt-4 border-t border-slate-200">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-sm font-semibold text-slate-600">Total de la cuenta:</span>
-                                <span id="current-order-total" class="text-2xl font-extrabold text-slate-900">$0.00</span>
-                            </div>
-                            <button type="button" id="btn-close-table" disabled class="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-slate-300 cursor-not-allowed transition-all flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                Cerrar Cuenta y Generar Ticket
-                            </button>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- PANEL DERECHO: VISTA COCINA KDS (4 columnas en desktop) -->
-                <div class="lg:col-span-4 bg-slate-800/80 border border-slate-700 rounded-3xl p-5 flex flex-col">
-                    <div class="flex items-center justify-between mb-2">
-                        <h3 class="font-bold text-base text-amber-400 flex items-center gap-2">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            Vista Cocina (KDS)
-                        </h3>
-                        <span id="kitchen-pending-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300">0 pendientes</span>
-                    </div>
-                    <p class="text-xs text-slate-400 mb-4">Muestra únicamente platillos por preparar (sin precios ni datos de cobro).</p>
-
-                    <div id="kitchen-orders-list" class="space-y-3 max-h-[470px] overflow-y-auto pr-1">
-                        <!-- Órdenes pendientes en cocina -->
-                    </div>
-                </div>
-
-            </div>
+    <div class="grid md:grid-cols-2 gap-8">
+      <div class="bg-white rounded-2xl p-7 border border-rose-200/80 shadow-sm">
+        <div class="inline-flex items-center gap-2 text-rose-600 font-bold text-sm uppercase tracking-wide mb-4">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Operación Tradicional en Papel
         </div>
-    </section>
+        <ul class="space-y-3 text-slate-600 text-sm">
+          <li class="flex items-start gap-2.5"><span class="text-rose-500 font-bold">✕</span> Letra poco legible que provoca platillos equivocados en cocina.</li>
+          <li class="flex items-start gap-2.5"><span class="text-rose-500 font-bold">✕</span> Papelitos perdidos o traspapelados cuando el cliente pide agregar algo extra.</li>
+          <li class="flex items-start gap-2.5"><span class="text-rose-500 font-bold">✕</span> Errores al sumar manualmente la cuenta final con calculadora.</li>
+          <li class="flex items-start gap-2.5"><span class="text-rose-500 font-bold">✕</span> Desconocimiento visual de qué mesas ya pagaron y cuáles siguen ocupadas.</li>
+        </ul>
+      </div>
 
-    <!-- ================= FORMULARIO DE CONTACTO ================= -->
-    <section id="contacto" class="py-20 bg-white">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="bg-slate-50 border border-slate-200/80 rounded-3xl p-8 sm:p-12 shadow-sm">
-                <div class="grid md:grid-cols-12 gap-10 items-center">
-                    <div class="md:col-span-6">
-                        <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">Da el siguiente paso</span>
-                        <h2 class="text-3xl font-extrabold text-slate-900 mt-2 mb-4">Moderniza tu restaurante hoy mismo</h2>
-                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
-                            Agenda una demostración personalizada sin compromiso. Adaptamos el croquis de mesas y el menú digital exactamente a la distribución de tu local.
-                        </p>
-                        <div class="space-y-3 text-sm text-slate-700">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">1</div>
-                                <span>Configuración inicial de tu menú y mapa de mesas incluida.</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">2</div>
-                                <span>Capacitación rápida de 15 minutos para meseros y cocina.</span>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">3</div>
-                                <span>Soporte técnico directo por WhatsApp.</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="md:col-span-6">
-                        <form id="lead-form" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Tu Nombre / Encargado</label>
-                                <input type="text" required placeholder="Ej. Carlos Mendoza" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nombre del Restaurante o Local</label>
-                                <input type="text" required placeholder="Ej. La Casa del Sabor" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">WhatsApp / Teléfono</label>
-                                    <input type="tel" required placeholder="55 1234 5678" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Número de Mesas</label>
-                                    <select class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-500">
-                                        <option>1 a 10 mesas</option>
-                                        <option>11 a 25 mesas</option>
-                                        <option>Más de 25 mesas</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all cursor-pointer">
-                                Solicitar Demo Gratuita
-                            </button>
-                        </form>
-
-                        <div id="lead-success" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center">
-                            <div class="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-4">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                            </div>
-                            <h3 class="text-lg font-extrabold text-slate-900">¡Solicitud recibida con éxito!</h3>
-                            <p class="text-sm text-slate-600 mt-2">Un especialista de <strong>MesaÁgil</strong> se pondrá en contacto contigo por WhatsApp en breve para coordinar tu demostración.</p>
-                            <button type="button" id="btn-reset-lead" class="mt-5 text-xs font-bold text-emerald-700 hover:underline cursor-pointer">Enviar otra consulta</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+      <div class="bg-white rounded-2xl p-7 border border-emerald-200 shadow-sm">
+        <div class="inline-flex items-center gap-2 text-emerald-600 font-bold text-sm uppercase tracking-wide mb-4">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Con el Sistema MesaÁgil
         </div>
-    </section>
+        <ul class="space-y-3 text-slate-700 text-sm">
+          <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> <strong>Croquis automático:</strong> Las mesas pasan a rojo al abrir orden y vuelven a verde al cobrar.</li>
+          <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> <strong>Comandas flexibles:</strong> Agrega o quita platillos en segundos si el cliente cambia de opinión.</li>
+          <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> <strong>Cocina enfocada:</strong> Solo visualizan los platillos a preparar, sin distracciones ni precios.</li>
+          <li class="flex items-start gap-2.5"><span class="text-emerald-600 font-bold">✓</span> <strong>Control gerencial:</strong> Edita el menú o precios al instante y audita todos los tickets cobrados.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-    <!-- ================= FOOTER ================= -->
-    <footer class="bg-slate-950 text-slate-400 py-12 border-t border-slate-900">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+  <!-- Módulos del Sistema -->
+  <section id="modulos" class="py-16 bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="text-3xl font-extrabold text-slate-900">Un sistema diseñado para cada rol de tu equipo</h2>
+        <p class="text-slate-600 mt-3">Cada área ve exactamente lo que necesita para trabajar sin fricciones.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <!-- Meseros -->
+        <div class="rounded-2xl border border-slate-200 p-6 bg-slate-50/60 space-y-4">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">1</div>
+          <h3 class="text-xl font-bold text-slate-900">Módulo de Meseros</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Visualiza el mapa de mesas (<strong class="text-emerald-600">verde disponible</strong> / <strong class="text-rose-600">rojo ocupada</strong>). Selecciona platillos y bebidas del menú, agrega extras más tarde, elimina artículos si el cliente cambia de parecer y emite el ticket final con la suma exacta.
+          </p>
+        </div>
+
+        <!-- Cocina -->
+        <div class="rounded-2xl border border-slate-200 p-6 bg-slate-50/60 space-y-4">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-lg">2</div>
+          <h3 class="text-xl font-bold text-slate-900">Pantalla de Cocina (KDS)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Interfaz limpia exclusiva para cocineros y barra. Recibe al instante únicamente los platillos y cantidades que deben prepararse por mesa, sin mostrar precios ni cobros, evitando confusiones.
+          </p>
+        </div>
+
+        <!-- Administrador -->
+        <div class="rounded-2xl border border-slate-200 p-6 bg-slate-50/60 space-y-4">
+          <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">3</div>
+          <h3 class="text-xl font-bold text-slate-900">Panel de Administrador</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Control total del catálogo: agrega nuevos platillos, modifica nombres o actualiza precios al momento, o elimina productos agotados. Además, consulta en vivo el ingreso acumulado y el historial de tickets por mesa.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIMULADOR INTERACTIVO EN VIVO -->
+  <section id="demo" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Demostración Funcional Conectada a Base de Datos</span>
+        <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Pruébalo tú mismo en vivo</h2>
+        <p class="text-slate-600 text-sm mt-1">Selecciona una mesa, agrega o quita platillos, revisa la comanda en cocina y prueba el panel de Administrador.</p>
+      </div>
+
+      <!-- Botones de Administrador -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" id="btn-open-admin-menu" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <span>Admin: Gestionar Menú</span>
+        </button>
+        <button type="button" id="btn-open-admin-tickets" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <span>Admin: Tickets por Mesa</span>
+          <span id="badge-total-sales" class="px-2 py-0.5 text-xs rounded-full bg-emerald-500 text-white font-bold">$0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenedor Principal del Simulador -->
+    <div class="grid lg:grid-cols-12 gap-6">
+      
+      <!-- COLUMNA 1: Croquis de Mesas + Menú Digital (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <!-- Croquis de Mesas -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900">1. Croquis de Mesas</h3>
+            <div class="flex items-center gap-3 text-xs font-medium">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Disponible</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Ocupada</span>
+            </div>
+          </div>
+          <div id="tables-grid" class="grid grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Menú Digital para Agregar Platillos -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-900">2. Menú Digital</h3>
+            <span id="selected-table-label" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700">Mesa 1</span>
+          </div>
+
+          <!-- Filtros de categoría -->
+          <div id="category-filters" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+          <!-- Lista de platillos -->
+          <div id="menu-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- COLUMNA 2: Comanda Activa de la Mesa (4 cols) -->
+      <div class="lg:col-span-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-full flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+              <div>
+                <h3 class="font-bold text-slate-900" id="order-header-title">Comanda — Mesa 1</h3>
+                <p class="text-xs text-slate-500" id="order-header-status">Estado: Disponible (Verde)</p>
+              </div>
+              <span id="order-status-pill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Libre</span>
+            </div>
+
+            <div id="order-items-list" class="space-y-2.5 min-h-[240px] max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="border-t border-slate-200 pt-4 mt-4 space-y-3">
+            <div class="flex items-center justify-between text-base font-extrabold text-slate-900">
+              <span>Total Consumo:</span>
+              <span id="order-total-amount" class="text-xl text-emerald-600">$0.00</span>
+            </div>
+            <button type="button" id="btn-close-bill" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-sm transition shadow-sm" disabled>
+              Generar Ticket y Liberar Mesa (Verde)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUMNA 3: Pantalla de Cocina KDS (3 cols) -->
+      <div class="lg:col-span-3">
+        <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md h-full flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base">Vista Cocina (KDS)</h3>
+              <p class="text-[11px] text-slate-400">Solo platillos a preparar (sin precios)</p>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          </div>
+
+          <div id="kitchen-orders-list" class="space-y-3 flex-1 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Formulario de Contacto / Solicitar Demo -->
+  <section id="contacto" class="py-16 bg-slate-900 text-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <h2 class="text-3xl font-extrabold">¿Listo para modernizar tu restaurante?</h2>
+        <p class="text-slate-300 mt-2">Déjanos tus datos y agendamos una demostración personalizada para tu negocio.</p>
+      </div>
+
+      <form id="contact-form" class="bg-slate-800/80 border border-slate-700 rounded-2xl p-6 sm:p-8 grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Tu Nombre</label>
+          <input type="text" id="lead-name" required placeholder="Ej. Carlos Mendoza" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Nombre del Restaurante</label>
+          <input type="text" id="lead-restaurant" required placeholder="Ej. Taquería El Buen Sazón" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Teléfono / WhatsApp</label>
+          <input type="tel" id="lead-phone" required placeholder="Ej. 55 1234 5678" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Número de Mesas</label>
+          <select id="lead-tables" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500">
+            <option value="1 a 10 mesas">1 a 10 mesas (Cafetería / Fonda)</option>
+            <option value="11 a 25 mesas">11 a 25 mesas (Restaurante mediano)</option>
+            <option value="Más de 25 mesas">Más de 25 mesas</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2 pt-2">
+          <button type="submit" id="btn-submit-lead" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shadow-lg">
+            Solicitar Demostración Gratuita
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-slate-950 text-slate-400 py-8 border-t border-slate-800 text-center text-xs">
+    <p>© 2026 MesaÁgil Software Gastronómico. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- MODAL 1: TICKET FINAL GENERADO -->
+  <div id="modal-ticket" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl animate-pop">
+      <div class="text-center border-b border-dashed border-slate-300 pb-4">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2 font-extrabold text-xl">✓</div>
+        <h3 class="text-lg font-extrabold text-slate-900">Ticket de Consumo Cerrado</h3>
+        <p class="text-xs text-slate-500" id="ticket-modal-meta">Mesa # • Fecha</p>
+        <p class="text-[11px] text-emerald-600 font-semibold mt-1">✓ Guardado en base de datos Supabase</p>
+      </div>
+      <div id="ticket-modal-items" class="py-4 space-y-2 text-sm border-b border-dashed border-slate-300 max-h-60 overflow-y-auto"></div>
+      <div class="py-4 flex justify-between items-center text-lg font-extrabold text-slate-900">
+        <span>TOTAL PAGADO</span>
+        <span id="ticket-modal-total" class="text-emerald-600">$0.00</span>
+      </div>
+      <button type="button" data-action="close-modal" data-target="modal-ticket" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+        Cerrar Ticket
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADMINISTRADOR - GESTIONAR MENÚ (AGREGAR, EDITAR, ELIMINAR) -->
+  <div id="modal-admin-menu" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl animate-pop max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Panel Administrador — Gestión del Menú</h3>
+          <p class="text-xs text-slate-500">Agrega nuevos platillos, edita nombres/precios en vivo o elimina elementos.</p>
+        </div>
+        <button type="button" data-action="close-modal" data-target="modal-admin-menu" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <!-- Formulario para agregar nuevo platillo -->
+      <form id="form-add-menu-item" class="grid sm:grid-cols-12 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-4">
+        <input type="text" id="new-item-name" required placeholder="Nombre del platillo o bebida" class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" />
+        <select id="new-item-category" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-indigo-500">
+          <option value="Platillos">Platillos</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Postres">Postres</option>
+        </select>
+        <input type="number" id="new-item-price" required min="1" step="0.5" placeholder="Precio ($)" class="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" />
+        <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+          + Agregar
+        </button>
+      </form>
+
+      <!-- Listado editable de platillos -->
+      <div id="admin-menu-list" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADMINISTRADOR - HISTORIAL DE TICKETS POR MESA -->
+  <div id="modal-admin-tickets" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl animate-pop max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Panel Administrador — Ingresos y Tickets por Mesa</h3>
+          <p class="text-xs text-slate-500">Registro sincronizado con Supabase de todas las cuentas cerradas.</p>
+        </div>
+        <button type="button" data-action="close-modal" data-target="modal-admin-tickets" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4 flex items-center justify-between">
+        <span class="text-sm font-semibold text-emerald-900">Total Recaudado (Tickets Cerrados):</span>
+        <span id="admin-total-revenue" class="text-2xl font-extrabold text-emerald-700">$0.00</span>
+      </div>
+
+      <div id="admin-tickets-list" class="space-y-3 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. CONEXIÓN A SUPABASE
+    // ==========================================
+    const SUPABASE_URL = 'https://pqnxcjhmvxsehvarghiy.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_SdHG9e9LPB_vAgl9ybZi9g_qjWVuRcU';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ==========================================
+    // 2. ESTADO DE LA APLICACIÓN
+    // ==========================================
+    const state = {
+      selectedTableId: 1,
+      selectedCategory: 'Todos',
+      menu: [
+        { id: 1, name: 'Orden de Tacos al Pastor (5 pz)', category: 'Platillos', price: 95 },
+        { id: 2, name: 'Chilaquiles Verdes con Pollo', category: 'Platillos', price: 110 },
+        { id: 3, name: 'Hamburguesa Clásica con Papas', category: 'Platillos', price: 135 },
+        { id: 4, name: 'Enchiladas Suizas', category: 'Platillos', price: 120 },
+        { id: 5, name: 'Agua de Horchata 1 Litro', category: 'Bebidas', price: 45 },
+        { id: 6, name: 'Refresco 600 ml', category: 'Bebidas', price: 32 },
+        { id: 7, name: 'Café Americano', category: 'Bebidas', price: 38 },
+        { id: 8, name: 'Flan Napolitano Casero', category: 'Postres', price: 55 }
+      ],
+      tables: [
+        { id: 1, name: 'Mesa 1', items: [] },
+        {
+          id: 2,
+          name: 'Mesa 2',
+          items: [
+            { menuId: 1, name: 'Orden de Tacos al Pastor (5 pz)', price: 95, qty: 2 },
+            { menuId: 5, name: 'Agua de Horchata 1 Litro', price: 45, qty: 1 }
+          ]
+        },
+        { id: 3, name: 'Mesa 3', items: [] },
+        { id: 4, name: 'Mesa 4', items: [] },
+        { id: 5, name: 'Mesa 5', items: [] },
+        { id: 6, name: 'Mesa 6', items: [] }
+      ],
+      tickets: []
+    };
+
+    // ==========================================
+    // 3. FUNCIONES DE BASE DE DATOS (SUPABASE)
+    // ==========================================
+    async function cargarTicketsDesdeNube() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('tickets')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        if (data) {
+          state.tickets = data.map(row => ({
+            id: row.id,
+            tableName: row.mesa,
+            summaryText: row.detalle,
+            total: Number(row.total),
+            time: new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }));
+          renderAdminTicketsModal();
+        }
+      } catch (err) {
+        console.error('Error cargando tickets de Supabase:', err);
+      }
+    }
+
+    async function guardarTicketEnNube(mesaNombre, detalleTexto, totalCuenta) {
+      try {
+        const { data, error } = await supabaseClient
+          .from('tickets')
+          .insert([{ mesa: mesaNombre, detalle: detalleTexto, total: totalCuenta }])
+          .select();
+
+        if (error) throw error;
+        showToast('Ticket guardado en la base de datos en la nube');
+        return data ? data[0] : null;
+      } catch (err) {
+        console.error('Error guardando ticket:', err);
+        showToast('Ticket cerrado localmente (revisa conexión a Supabase)', 'warning');
+        return null;
+      }
+    }
+
+    async function guardarProspectoEnNube(nombre, restaurante, telefono, mesas) {
+      const { error } = await supabaseClient
+        .from('prospectos')
+        .insert([{ nombre, restaurante, telefono, mesas }]);
+      if (error) throw error;
+    }
+
+    // ==========================================
+    // 4. UTILIDADES Y RENDERIZADO
+    // ==========================================
+    function formatMoney(amount) {
+      return '$' + Number(amount).toFixed(2);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'warning' ? 'bg-amber-600' : 'bg-slate-900';
+      toast.className = `${bgClass} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg animate-pop flex items-center gap-2`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3200);
+    }
+
+    function getSelectedTable() {
+      return state.tables.find(t => t.id === state.selectedTableId);
+    }
+
+    function renderTables() {
+      const grid = document.getElementById('tables-grid');
+      grid.innerHTML = state.tables.map(table => {
+        const isOccupied = table.items.length > 0;
+        const isSelected = table.id === state.selectedTableId;
+        const total = table.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+        const baseColors = isOccupied
+          ? 'bg-rose-50 border-rose-400 text-rose-900'
+          : 'bg-emerald-50 border-emerald-400 text-emerald-900';
+        const ringClass = isSelected ? 'ring-2 ring-slate-900 ring-offset-1' : 'hover:opacity-90';
+        const dotColor = isOccupied ? 'bg-rose-500' : 'bg-emerald-500';
+        const statusText = isOccupied ? `Ocupada • ${formatMoney(total)}` : 'Disponible';
+
+        return `
+          <button type="button" data-action="select-table" data-table-id="${table.id}"
+            class="p-3 rounded-xl border-2 text-left transition ${baseColors} ${ringClass}">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-extrabold text-sm">${table.name}</span>
+              <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+            </div>
+            <p class="text-[11px] font-medium opacity-80">${statusText}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryFilters() {
+      const categories = ['Todos', 'Platillos', 'Bebidas', 'Postres'];
+      const container = document.getElementById('category-filters');
+      container.innerHTML = categories.map(cat => {
+        const active = state.selectedCategory === cat
+          ? 'bg-slate-900 text-white'
+          : 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        return `
+          <button type="button" data-action="filter-category" data-category="${cat}"
+            class="px-3 py-1 rounded-lg text-xs font-semibold transition ${active}">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMenu() {
+      const list = document.getElementById('menu-list');
+      const filtered = state.selectedCategory === 'Todos'
+        ? state.menu
+        : state.menu.filter(m => m.category === state.selectedCategory);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No hay platillos en esta categoría.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => `
+        <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/50 transition">
+          <div>
+            <p class="text-sm font-semibold text-slate-800">${item.name}</p>
+            <p class="text-xs text-slate-500">${item.category} • <span class="font-bold text-emerald-700">${formatMoney(item.price)}</span></p>
+          </div>
+          <button type="button" data-action="add-to-order" data-menu-id="${item.id}"
+            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+            + Agregar
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderActiveOrder() {
+      const table = getSelectedTable();
+      const isOccupied = table.items.length > 0;
+
+      document.getElementById('selected-table-label').textContent = table.name;
+      document.getElementById('order-header-title').textContent = `Comanda — ${table.name}`;
+      document.getElementById('order-header-status').textContent = isOccupied
+        ? 'Estado: Ocupada (Roja en croquis)'
+        : 'Estado: Disponible (Verde en croquis)';
+
+      const pill = document.getElementById('order-status-pill');
+      pill.textContent = isOccupied ? 'Ocupada' : 'Libre';
+      pill.className = isOccupied
+        ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700'
+        : 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+
+      const list = document.getElementById('order-items-list');
+      const closeBtn = document.getElementById('btn-close-bill');
+
+      if (!isOccupied) {
+        list.innerHTML = `
+          <div class="h-52 flex flex-col items-center justify-center text-center text-slate-400 border-2 border-dashed border-slate-200 rounded-xl p-4">
+            <p class="text-sm font-medium">Mesa disponible</p>
+            <p class="text-xs mt-1">Agrega un platillo del menú para activar la comanda y cambiar la mesa a rojo.</p>
+          </div>
+        `;
+        document.getElementById('order-total-amount').textContent = '$0.00';
+        closeBtn.disabled = true;
+        return;
+      }
+
+      let total = 0;
+      list.innerHTML = table.items.map((item, idx) => {
+        const subtotal = item.price * item.qty;
+        total += subtotal;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="pr-2">
+              <p class="text-xs font-bold text-slate-800">${item.name}</p>
+              <p class="text-[11px] text-slate-500">${formatMoney(item.price)} c/u • Subtotal: <strong>${formatMoney(subtotal)}</strong></p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="dec-qty" data-index="${idx}" class="w-6 h-6 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">-</button>
+              <span class="text-xs font-extrabold w-5 text-center">${item.qty}</span>
+              <button type="button" data-action="inc-qty" data-index="${idx}" class="w-6 h-6 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">+</button>
+              <button type="button" data-action="remove-order-item" data-index="${idx}" title="Eliminar platillo" class="ml-1 w-6 h-6 rounded-md bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('order-total-amount').textContent = formatMoney(total);
+      closeBtn.disabled = false;
+    }
+
+    function renderKitchen() {
+      const container = document.getElementById('kitchen-orders-list');
+      const activeTables = state.tables.filter(t => t.items.length > 0);
+
+      if (activeTables.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">Sin comandas pendientes en cocina.</p>`;
+        return;
+      }
+
+      container.innerHTML = activeTables.map(table => `
+        <div class="rounded-xl bg-slate-800 border border-slate-700 p-3.5 space-y-2">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-1.5">
+            <span class="font-extrabold text-sm text-amber-400">${table.name}</span>
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Preparar</span>
+          </div>
+          <ul class="space-y-1 text-xs text-slate-200">
+            ${table.items.map(item => `
+              <li class="flex items-center gap-2">
+                <span class="font-extrabold text-emerald-400">${item.qty}x</span>
+                <span>${item.name}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminMenuModal() {
+      const container = document.getElementById('admin-menu-list');
+      container.innerHTML = state.menu.map(item => `
+        <div class="grid sm:grid-cols-12 gap-2 items-center p-2.5 rounded-xl border border-slate-200 bg-white">
+          <input type="text" value="${item.name}" data-action="edit-menu-name" data-menu-id="${item.id}"
+            class="sm:col-span-6 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none" />
+          <span class="sm:col-span-2 text-xs text-slate-500 font-medium">${item.category}</span>
+          <div class="sm:col-span-2 flex items-center gap-1">
+            <span class="text-xs text-slate-400">$</span>
+            <input type="number" min="1" step="0.5" value="${item.price}" data-action="edit-menu-price" data-menu-id="${item.id}"
+              class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2 text-right">
+            <button type="button" data-action="delete-menu-item" data-menu-id="${item.id}"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+              Eliminar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminTicketsModal() {
+      const totalRevenue = state.tickets.reduce((sum, t) => sum + t.total, 0);
+      document.getElementById('badge-total-sales').textContent = formatMoney(totalRevenue);
+      document.getElementById('admin-total-revenue').textContent = formatMoney(totalRevenue);
+
+      const container = document.getElementById('admin-tickets-list');
+      if (state.tickets.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Aún no se ha cerrado ninguna cuenta.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.tickets.map(ticket => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-4">
+          <div>
             <div class="flex items-center gap-2">
-                <span class="text-lg font-extrabold text-white">Mesa<span class="text-emerald-500">Ágil</span></span>
-                <span class="text-xs text-slate-500">© 2026 Soluciones Digitales Gastronómicas.</span>
+              <span class="font-extrabold text-sm text-slate-900">${ticket.tableName}</span>
+              <span class="text-[11px] text-slate-500">• ${ticket.time}</span>
             </div>
-            <div class="flex gap-6 text-xs font-medium">
-                <a href="#beneficios" class="hover:text-white transition-colors">Beneficios</a>
-                <a href="#modulos" class="hover:text-white transition-colors">Módulos</a>
-                <a href="#demo" class="hover:text-white transition-colors">Demo en Vivo</a>
-                <a href="#contacto" class="hover:text-white transition-colors">Contacto</a>
-            </div>
+            <p class="text-xs text-slate-600 mt-1">${ticket.summaryText}</p>
+          </div>
+          <span class="font-extrabold text-sm text-emerald-700 whitespace-nowrap">${formatMoney(ticket.total)}</span>
         </div>
-    </footer>
+      `).join('');
+    }
 
-    <!-- ================= CONTENEDOR DE NOTIFICACIONES (TOASTS) ================= -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    function renderAll() {
+      renderTables();
+      renderCategoryFilters();
+      renderMenu();
+      renderActiveOrder();
+      renderKitchen();
+      renderAdminTicketsModal();
+    }
 
-    <!-- ================= MODAL TICKET FINAL GENERADO ================= -->
-    <div id="ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
-        <div class="bg-white text-slate-900 w-full max-w-sm rounded-t-2xl shadow-2xl overflow-hidden">
-            <div class="p-6 pb-8 receipt-edge">
-                <div class="text-center border-b border-dashed border-slate-300 pb-4 mb-4">
-                    <p class="text-xs font-bold uppercase tracking-widest text-slate-400">Comprobante de Consumo</p>
-                    <h4 class="text-xl font-extrabold text-slate-900 mt-1">RESTAURANTE DEMO</h4>
-                    <p id="ticket-meta" class="text-xs text-slate-500 mt-1">Mesa 1 · Ticket #101</p>
-                </div>
+    // ==========================================
+    // 5. EVENTOS DE INTERACCIÓN (DELEGACIÓN)
+    // ==========================================
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
 
-                <div id="ticket-items-container" class="space-y-2 text-sm border-b border-dashed border-slate-300 pb-4 mb-4 max-h-60 overflow-y-auto">
-                    <!-- Detalle de platillos -->
-                </div>
+      const action = btn.dataset.action;
 
-                <div class="flex justify-between items-center text-base font-extrabold text-slate-900">
-                    <span>TOTAL PAGADO</span>
-                    <span id="ticket-total-amount" class="text-xl text-emerald-600">$0.00 MXN</span>
-                </div>
+      if (action === 'select-table') {
+        state.selectedTableId = Number(btn.dataset.tableId);
+        renderAll();
+      }
 
-                <p class="text-center text-[11px] text-slate-500 mt-5">
-                    La mesa ha vuelto automáticamente a estado <strong class="text-emerald-600">DISPONIBLE (Verde)</strong>.
-                </p>
-            </div>
-            <div class="bg-slate-100 p-4 flex justify-center">
-                <button type="button" id="btn-close-ticket-modal" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-colors cursor-pointer">
-                    Listo, volver al salón
-                </button>
-            </div>
+      if (action === 'filter-category') {
+        state.selectedCategory = btn.dataset.category;
+        renderCategoryFilters();
+        renderMenu();
+      }
+
+      if (action === 'add-to-order') {
+        const menuId = Number(btn.dataset.menuId);
+        const menuItem = state.menu.find(m => m.id === menuId);
+        const table = getSelectedTable();
+        if (!menuItem || !table) return;
+
+        const existing = table.items.find(i => i.menuId === menuId);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          table.items.push({ menuId: menuItem.id, name: menuItem.name, price: menuItem.price, qty: 1 });
+        }
+        renderAll();
+        showToast(`${menuItem.name} agregado a ${table.name}`);
+      }
+
+      if (action === 'inc-qty') {
+        const idx = Number(btn.dataset.index);
+        const table = getSelectedTable();
+        table.items[idx].qty += 1;
+        renderAll();
+      }
+
+      if (action === 'dec-qty') {
+        const idx = Number(btn.dataset.index);
+        const table = getSelectedTable();
+        if (table.items[idx].qty > 1) {
+          table.items[idx].qty -= 1;
+        } else {
+          table.items.splice(idx, 1);
+        }
+        renderAll();
+      }
+
+      if (action === 'remove-order-item') {
+        const idx = Number(btn.dataset.index);
+        const table = getSelectedTable();
+        table.items.splice(idx, 1);
+        renderAll();
+        showToast('Platillo eliminado de la comanda');
+      }
+
+      if (action === 'delete-menu-item') {
+        const menuId = Number(btn.dataset.menuId);
+        state.menu = state.menu.filter(m => m.id !== menuId);
+        renderAdminMenuModal();
+        renderMenu();
+        showToast('Platillo eliminado del catálogo');
+      }
+
+      if (action === 'close-modal') {
+        document.getElementById(btn.dataset.target).classList.add('hidden');
+      }
+    });
+
+    // Edición en vivo de nombre y precio en el panel Administrador
+    document.addEventListener('change', (e) => {
+      const input = e.target.closest('[data-action]');
+      if (!input) return;
+
+      const menuId = Number(input.dataset.menuId);
+      const item = state.menu.find(m => m.id === menuId);
+      if (!item) return;
+
+      if (input.dataset.action === 'edit-menu-name' && input.value.trim()) {
+        item.name = input.value.trim();
+        renderMenu();
+        showToast('Nombre actualizado en el menú');
+      }
+
+      if (input.dataset.action === 'edit-menu-price') {
+        const newPrice = parseFloat(input.value);
+        if (!isNaN(newPrice) && newPrice > 0) {
+          item.price = newPrice;
+          renderMenu();
+          showToast('Precio actualizado en vivo');
+        }
+      }
+    });
+
+    // Cerrar cuenta, mostrar ticket y guardar en Supabase
+    document.getElementById('btn-close-bill').addEventListener('click', async () => {
+      const table = getSelectedTable();
+      if (!table || table.items.length === 0) return;
+
+      const total = table.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const summaryText = table.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      // Llenar modal de ticket
+      document.getElementById('ticket-modal-meta').textContent = `${table.name} • Hora: ${nowTime}`;
+      document.getElementById('ticket-modal-items').innerHTML = table.items.map(i => `
+        <div class="flex justify-between">
+          <span>${i.qty}x ${i.name}</span>
+          <span class="font-semibold">${formatMoney(i.price * i.qty)}</span>
         </div>
-    </div>
-
-    <!-- ================= MODAL ADMINISTRADOR: GESTIONAR MENÚ ================= -->
-    <div id="admin-menu-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
-        <div class="bg-white text-slate-900 w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden">
-            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Panel Administrador / Gerente</span>
-                    <h3 class="text-lg font-extrabold text-slate-900">Gestionar Menú Digital en Tiempo Real</h3>
-                </div>
-                <button type="button" id="btn-close-admin-menu" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 font-bold flex items-center justify-center cursor-pointer">✕</button>
-            </div>
-
-            <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-                <!-- Formulario para Agregar Nuevo Platillo -->
-                <form id="form-add-menu-item" class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-600">1. Agregar Nuevo Platillo o Bebida</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                        <input id="new-item-name" type="text" required placeholder="Nombre (ej. Limonada Mineral)" class="sm:col-span-6 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500">
-                        <select id="new-item-category" class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-500">
-                            <option value="Platillo">Platillo</option>
-                            <option value="Bebida">Bebida</option>
-                            <option value="Postre">Postre</option>
-                        </select>
-                        <input id="new-item-price" type="number" min="1" step="1" required placeholder="Precio ($)" class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500">
-                    </div>
-                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors cursor-pointer">
-                        + Añadir al Menú de Meseros
-                    </button>
-                </form>
-
-                <!-- Lista editable y eliminable de platillos existentes -->
-                <div>
-                    <div class="flex items-center justify-between mb-2.5">
-                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Editar o Eliminar Platillos Actuales</p>
-                        <span id="admin-menu-count" class="text-xs font-semibold text-slate-500">6 en menú</span>
-                    </div>
-                    <div id="admin-menu-items-list" class="space-y-2.5">
-                        <!-- Renderizado dinámico -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= MODAL ADMINISTRADOR: TICKETS POR MESA ================= -->
-    <div id="admin-tickets-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
-        <div class="bg-white text-slate-900 w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden">
-            <div class="p-6 border-b border-slate-200 flex items-center justify-between">
-                <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Supervisión Financiera</span>
-                    <h3 class="text-lg font-extrabold text-slate-900">Historial de Tickets Cerrados por Mesa</h3>
-                </div>
-                <button type="button" id="btn-close-admin-tickets" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 font-bold flex items-center justify-center cursor-pointer">✕</button>
-            </div>
-
-            <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-                <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Total Recaudado en Caja</p>
-                        <p class="text-xs text-emerald-600/80 mt-0.5">Suma de todas las cuentas cerradas</p>
-                    </div>
-                    <p id="modal-total-revenue" class="text-2xl font-extrabold text-emerald-700">$0.00 MXN</p>
-                </div>
-
-                <div id="admin-tickets-history-list" class="space-y-3">
-                    <!-- Tickets cerrados renderizados por JS -->
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= JAVASCRIPT COMPLETO Y ROBUSTO ================= -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // ---------------- ESTADO INICIAL DE LA APLICACIÓN ----------------
-            let menuItems = [
-                { id: 1, name: 'Orden Tacos al Pastor (5)', price: 95, category: 'Platillo' },
-                { id: 2, name: 'Hamburguesa Artesanal', price: 145, category: 'Platillo' },
-                { id: 3, name: 'Enchiladas Suizas', price: 130, category: 'Platillo' },
-                { id: 4, name: 'Chilaquiles con Pollo', price: 115, category: 'Platillo' },
-                { id: 5, name: 'Agua de Horchata (1L)', price: 45, category: 'Bebida' },
-                { id: 6, name: 'Refresco de Cola', price: 35, category: 'Bebida' }
-            ];
-
-            // 6 mesas iniciales; Mesa 2 precargada como OCUPADA (rojo) de ejemplo
-            let tables = [
-                { id: 1, name: 'Mesa 1', capacity: '4 pers.', items: [] },
-                {
-                    id: 2,
-                    name: 'Mesa 2',
-                    capacity: '2 pers.',
-                    items: [
-                        { menuId: 2, name: 'Hamburguesa Artesanal', price: 145, qty: 1 },
-                        { menuId: 5, name: 'Agua de Horchata (1L)', price: 45, qty: 1 }
-                    ]
-                },
-                { id: 3, name: 'Mesa 3', capacity: '6 pers.', items: [] },
-                { id: 4, name: 'Mesa 4', capacity: '4 pers.', items: [] },
-                { id: 5, name: 'Mesa 5', capacity: '2 pers.', items: [] },
-                { id: 6, name: 'Mesa 6', capacity: '8 pers.', items: [] }
-            ];
-
-            // Órdenes pendientes en Cocina (sincronizadas con la Mesa 2 inicial)
-            let kitchenQueue = [
-                { id: 5001, tableId: 2, tableName: 'Mesa 2', itemName: 'Hamburguesa Artesanal', qty: 1, time: 'Hace 2 min' },
-                { id: 5002, tableId: 2, tableName: 'Mesa 2', itemName: 'Agua de Horchata (1L)', qty: 1, time: 'Hace 2 min' }
-            ];
-
-            let closedTicketsHistory = [];
-            let selectedTableId = 1;
-            let totalClosedSales = 0;
-            let ticketCounter = 101;
-            let kitchenOrderSeq = 5003;
-
-            // ---------------- REFERENCIAS DOM ----------------
-            const floorplanGrid = document.getElementById('floorplan-grid');
-            const waiterMenuList = document.getElementById('waiter-menu-list');
-            const currentOrderList = document.getElementById('current-order-list');
-            const kitchenOrdersList = document.getElementById('kitchen-orders-list');
-            const btnCloseTable = document.getElementById('btn-close-table');
-
-            // ---------------- UTILIDAD DE NOTIFICACIONES (TOAST) ----------------
-            function showToast(message, type = 'success') {
-                const container = document.getElementById('toast-container');
-                const toast = document.createElement('div');
-                const colors = type === 'success'
-                    ? 'bg-slate-900 border-emerald-500/50 text-white'
-                    : type === 'warning'
-                    ? 'bg-slate-900 border-amber-500/50 text-white'
-                    : 'bg-slate-900 border-rose-500/50 text-white';
-                const dotColor = type === 'success'
-                    ? 'bg-emerald-400'
-                    : type === 'warning'
-                    ? 'bg-amber-400'
-                    : 'bg-rose-400';
-
-                toast.className = `toast-enter flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold ${colors}`;
-                toast.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${escapeHTML(message)}</span>`;
-                container.appendChild(toast);
-
-                setTimeout(() => {
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateY(8px)';
-                    toast.style.transition = 'all 0.2s ease';
-                    setTimeout(() => toast.remove(), 220);
-                }, 2600);
-            }
-
-            function escapeHTML(str) {
-                const div = document.createElement('div');
-                div.textContent = str;
-                return div.innerHTML;
-            }
-
-            // ---------------- FUNCIONES DE RENDERIZADO ----------------
-            function renderAll() {
-                renderFloorplan();
-                renderWaiterMenu();
-                renderSelectedTableOrder();
-                renderKitchenQueue();
-                updateAdminMetrics();
-            }
-
-            // 1. Croquis de Mesas (Verde = Disponible, Rojo = Ocupada)
-            function renderFloorplan() {
-                floorplanGrid.innerHTML = '';
-
-                tables.forEach(table => {
-                    const isOccupied = table.items.length > 0;
-                    const isSelected = table.id === selectedTableId;
-                    const tableTotal = table.items.reduce((sum, item) => sum + (item.price * item.qty), 0);
-
-                    const card = document.createElement('button');
-                    card.type = 'button';
-                    card.dataset.tableId = table.id;
-
-                    const baseClasses = 'relative p-3.5 rounded-2xl border-2 text-left transition-all duration-150 flex flex-col justify-between min-h-[104px] cursor-pointer focus:outline-none ';
-                    const colorClasses = isOccupied
-                        ? 'bg-rose-500/15 border-rose-500 text-rose-100 hover:bg-rose-500/25 '
-                        : 'bg-emerald-500/15 border-emerald-500 text-emerald-100 hover:bg-emerald-500/25 ';
-                    const selectedRing = isSelected ? 'ring-2 ring-white ring-offset-2 ring-offset-slate-800 scale-[1.02]' : '';
-
-                    card.className = baseClasses + colorClasses + selectedRing;
-
-                    card.innerHTML = `
-                        <div class="flex items-center justify-between w-full">
-                            <span class="font-extrabold text-sm text-white">${escapeHTML(table.name)}</span>
-                            <span class="w-2.5 h-2.5 rounded-full ${isOccupied ? 'bg-rose-500 animate-pulse' : 'bg-emerald-400'}"></span>
-                        </div>
-                        <div class="mt-2">
-                            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${isOccupied ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'}">
-                                ${isOccupied ? 'Ocupada' : 'Disponible'}
-                            </span>
-                            <p class="text-xs font-bold mt-1.5 ${isOccupied ? 'text-rose-200' : 'text-emerald-300/80'}">
-                                ${isOccupied ? '$' + tableTotal.toFixed(2) : table.capacity}
-                            </p>
-                        </div>
-                    `;
-                    floorplanGrid.appendChild(card);
-                });
-            }
-
-            // 2. Menú Rápido del Mesero
-            function renderWaiterMenu() {
-                waiterMenuList.innerHTML = '';
-
-                if (menuItems.length === 0) {
-                    waiterMenuList.innerHTML = `
-                        <div class="col-span-2 p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-400">
-                            No hay platillos activos en el menú. Agrega algunos desde "Admin: Gestionar Menú".
-                        </div>
-                    `;
-                    return;
-                }
-
-                menuItems.forEach(item => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.dataset.menuId = item.id;
-                    btn.className = 'flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/70 transition-all text-left group cursor-pointer';
-                    btn.innerHTML = `
-                        <div class="pr-2 overflow-hidden">
-                            <p class="text-xs font-bold text-slate-800 group-hover:text-emerald-800 truncate">${escapeHTML(item.name)}</p>
-                            <span class="text-[10px] font-medium text-slate-400">${escapeHTML(item.category)}</span>
-                        </div>
-                        <span class="text-xs font-extrabold text-emerald-700 bg-emerald-100/80 px-2 py-1 rounded-lg shrink-0">+$${item.price}</span>
-                    `;
-                    waiterMenuList.appendChild(btn);
-                });
-            }
-
-            // 3. Comanda de la Mesa Seleccionada
-            function renderSelectedTableOrder() {
-                const table = tables.find(t => t.id === selectedTableId);
-                if (!table) return;
-
-                const isOccupied = table.items.length > 0;
-                document.getElementById('selected-table-title').textContent = table.name;
-
-                const badge = document.getElementById('selected-table-badge');
-                if (isOccupied) {
-                    badge.textContent = 'Ocupada';
-                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
-                } else {
-                    badge.textContent = 'Disponible';
-                    badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
-                }
-
-                const totalQty = table.items.reduce((acc, i) => acc + i.qty, 0);
-                document.getElementById('order-items-count').textContent = `${totalQty} ${totalQty === 1 ? 'artículo' : 'artículos'}`;
-
-                currentOrderList.innerHTML = '';
-
-                if (!isOccupied) {
-                    currentOrderList.innerHTML = `
-                        <div class="h-full flex flex-col items-center justify-center text-center py-6 text-slate-400">
-                            <p class="text-xs font-medium">Mesa disponible (Verde).</p>
-                            <p class="text-[11px] mt-1">Toca un platillo del menú superior para iniciar la comanda.</p>
-                        </div>
-                    `;
-                    document.getElementById('current-order-total').textContent = '$0.00 MXN';
-                    btnCloseTable.disabled = true;
-                    btnCloseTable.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-slate-300 cursor-not-allowed transition-all flex items-center justify-center gap-2';
-                    return;
-                }
-
-                let totalAmount = 0;
-
-                table.items.forEach((item, index) => {
-                    const subtotal = item.price * item.qty;
-                    totalAmount += subtotal;
-
-                    const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between bg-white p-2.5 rounded-xl border border-slate-200/80 shadow-sm gap-2';
-                    row.innerHTML = `
-                        <div class="flex-1 min-w-0">
-                            <p class="text-xs font-bold text-slate-800 truncate">${escapeHTML(item.name)}</p>
-                            <p class="text-[11px] text-slate-500">$${item.price.toFixed(2)} c/u · Subtotal: <strong class="text-slate-700">$${subtotal.toFixed(2)}</strong></p>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" data-action="dec" data-index="${index}" title="Restar 1" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center cursor-pointer">-</button>
-                            <span class="w-5 text-center text-xs font-extrabold text-slate-900">${item.qty}</span>
-                            <button type="button" data-action="inc" data-index="${index}" title="Sumar 1" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center cursor-pointer">+</button>
-                            <button type="button" data-action="del" data-index="${index}" title="Eliminar platillo" class="ml-1 px-2 h-7 rounded-lg bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white font-bold text-[11px] transition-colors cursor-pointer">Eliminar</button>
-                        </div>
-                    `;
-                    currentOrderList.appendChild(row);
-                });
-
-                document.getElementById('current-order-total').textContent = `$${totalAmount.toFixed(2)} MXN`;
-                btnCloseTable.disabled = false;
-                btnCloseTable.className = 'w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-slate-900 hover:bg-emerald-600 shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer';
-            }
-
-            // 4. Pantalla de Cocina (KDS - Sin precios)
-            function renderKitchenQueue() {
-                const badge = document.getElementById('kitchen-pending-badge');
-                badge.textContent = `${kitchenQueue.length} ${kitchenQueue.length === 1 ? 'pendiente' : 'pendientes'}`;
-                kitchenOrdersList.innerHTML = '';
-
-                if (kitchenQueue.length === 0) {
-                    kitchenOrdersList.innerHTML = `
-                        <div class="border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-500">
-                            <p class="text-xs font-semibold">Sin comandas pendientes</p>
-                            <p class="text-[11px] mt-1">Los platillos agregados por los meseros aparecerán aquí al instante.</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                kitchenQueue.forEach(order => {
-                    const card = document.createElement('div');
-                    card.className = 'bg-slate-900 border border-amber-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3';
-                    card.innerHTML = `
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-extrabold text-[11px]">${escapeHTML(order.tableName)}</span>
-                                <span class="text-[10px] text-slate-400">${escapeHTML(order.time)}</span>
-                            </div>
-                            <p class="text-sm font-bold text-white mt-1.5">${order.qty}x ${escapeHTML(order.itemName)}</p>
-                        </div>
-                        <button type="button" data-kitchen-id="${order.id}" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shrink-0 transition-colors cursor-pointer">
-                            Marcar Listo
-                        </button>
-                    `;
-                    kitchenOrdersList.appendChild(card);
-                });
-            }
-
-            // 5. Métricas Superiores del Administrador
-            function updateAdminMetrics() {
-                const activeSales = tables.reduce((sum, t) => {
-                    return sum + t.items.reduce((tSum, i) => tSum + (i.price * i.qty), 0);
-                }, 0);
-
-                const occupiedCount = tables.filter(t => t.items.length > 0).length;
-                const availableCount = tables.length - occupiedCount;
-
-                document.getElementById('admin-total-sales').textContent = `$${totalClosedSales.toFixed(2)} MXN`;
-                document.getElementById('admin-active-sales').textContent = `$${activeSales.toFixed(2)} MXN`;
-                document.getElementById('count-available').textContent = `${availableCount} Libres`;
-                document.getElementById('count-occupied').textContent = `${occupiedCount} Ocupadas`;
-                document.getElementById('closed-tickets-count').textContent = closedTicketsHistory.length;
-            }
-
-            // ---------------- LÓGICA DE ACCIONES ----------------
-            function addDishToSelectedTable(menuId) {
-                const table = tables.find(t => t.id === selectedTableId);
-                const dish = menuItems.find(m => m.id === menuId);
-                if (!table || !dish) return;
-
-                const wasEmpty = table.items.length === 0;
-                const existing = table.items.find(i => i.menuId === dish.id);
-
-                if (existing) {
-                    existing.qty += 1;
-                } else {
-                    table.items.push({
-                        menuId: dish.id,
-                        name: dish.name,
-                        price: dish.price,
-                        qty: 1
-                    });
-                }
-
-                // Enviar orden a Cocina
-                const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                kitchenQueue.push({
-                    id: kitchenOrderSeq++,
-                    tableId: table.id,
-                    tableName: table.name,
-                    itemName: dish.name,
-                    qty: 1,
-                    time: timeNow
-                });
-
-                renderAll();
-
-                if (wasEmpty) {
-                    showToast(`${table.name} ahora está OCUPADA (Roja) · Enviado a cocina`, 'warning');
-                } else {
-                    showToast(`+1 ${dish.name} agregado a ${table.name}`, 'success');
-                }
-            }
-
-            function modifyOrderQuantity(index, action) {
-                const table = tables.find(t => t.id === selectedTableId);
-                if (!table || !table.items[index]) return;
-
-                const item = table.items[index];
-
-                if (action === 'inc') {
-                    item.qty += 1;
-                    const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    kitchenQueue.push({
-                        id: kitchenOrderSeq++,
-                        tableId: table.id,
-                        tableName: table.name,
-                        itemName: item.name,
-                        qty: 1,
-                        time: timeNow
-                    });
-                    showToast(`+1 ${item.name} enviado a cocina`, 'success');
-                } else if (action === 'dec') {
-                    item.qty -= 1;
-                    if (item.qty <= 0) {
-                        table.items.splice(index, 1);
-                    }
-                } else if (action === 'del') {
-                    const removedName = item.name;
-                    table.items.splice(index, 1);
-                    showToast(`${removedName} eliminado de la comanda`, 'danger');
-                }
-
-                if (table.items.length === 0) {
-                    showToast(`${table.name} quedó sin consumo y volvió a DISPONIBLE (Verde)`, 'success');
-                }
-
-                renderAll();
-            }
-
-            function closeTableAndGenerateTicket() {
-                const table = tables.find(t => t.id === selectedTableId);
-                if (!table || table.items.length === 0) return;
-
-                const totalAmount = table.items.reduce((acc, item) => acc + (item.price * item.qty), 0);
-                totalClosedSales += totalAmount;
-                const currentTicketNumber = ticketCounter++;
-                const closedTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                // Registrar en historial del Administrador
-                closedTicketsHistory.unshift({
-                    ticketNumber: currentTicketNumber,
-                    tableName: table.name,
-                    time: closedTime,
-                    items: JSON.parse(JSON.stringify(table.items)),
-                    total: totalAmount
-                });
-
-                // Llenar modal del Ticket
-                document.getElementById('ticket-meta').textContent = `${table.name} · Ticket #${currentTicketNumber} · ${closedTime}`;
-                const itemsContainer = document.getElementById('ticket-items-container');
-                itemsContainer.innerHTML = '';
-
-                table.items.forEach(item => {
-                    const row = document.createElement('div');
-                    row.className = 'flex justify-between text-xs';
-                    row.innerHTML = `
-                        <span class="text-slate-700">${item.qty}x ${escapeHTML(item.name)}</span>
-                        <span class="font-bold text-slate-900">$${(item.price * item.qty).toFixed(2)}</span>
-                    `;
-                    itemsContainer.appendChild(row);
-                });
-
-                document.getElementById('ticket-total-amount').textContent = `$${totalAmount.toFixed(2)} MXN`;
-
-                // Limpiar mesa (vuelve a Verde / Disponible) y limpiar órdenes pendientes de esa mesa en cocina
-                table.items = [];
-                kitchenQueue = kitchenQueue.filter(k => k.tableId !== table.id);
-
-                renderAll();
-
-                const ticketModal = document.getElementById('ticket-modal');
-                ticketModal.classList.remove('hidden');
-                ticketModal.classList.add('flex');
-                showToast(`Cuenta de ${table.name} cobrada ($${totalAmount.toFixed(2)}) · Mesa liberada`, 'success');
-            }
-
-            // ---------------- PANELES DE ADMINISTRADOR ----------------
-            function renderAdminMenuEditor() {
-                const list = document.getElementById('admin-menu-items-list');
-                document.getElementById('admin-menu-count').textContent = `${menuItems.length} en menú`;
-                list.innerHTML = '';
-
-                if (menuItems.length === 0) {
-                    list.innerHTML = `
-                        <div class="p-6 text-center rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">
-                            El menú está vacío. Agrega nuevos platillos o bebidas en el formulario superior.
-                        </div>
-                    `;
-                    return;
-                }
-
-                menuItems.forEach(item => {
-                    const row = document.createElement('div');
-                    row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition-colors';
-                    row.innerHTML = `
-                        <div class="flex-1">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">${escapeHTML(item.category)}</span>
-                            <input type="text" data-edit-name-id="${item.id}" value="${escapeHTML(item.name)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
-                        </div>
-                        <div class="flex items-center justify-end gap-2 pt-1 sm:pt-4">
-                            <div class="flex items-center gap-1 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                                <span class="text-xs font-bold text-slate-400">$</span>
-                                <input type="number" min="1" data-edit-price-id="${item.id}" value="${item.price}" class="w-16 bg-transparent text-sm font-bold text-right text-slate-900 focus:outline-none">
-                            </div>
-                            <button type="button" data-delete-menu-id="${item.id}" class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer">
-                                <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                <span class="pointer-events-none">Eliminar</span>
-                            </button>
-                        </div>
-                    `;
-                    list.appendChild(row);
-                });
-            }
-
-            function renderAdminTicketsHistory() {
-                const list = document.getElementById('admin-tickets-history-list');
-                document.getElementById('modal-total-revenue').textContent = `$${totalClosedSales.toFixed(2)} MXN`;
-                list.innerHTML = '';
-
-                if (closedTicketsHistory.length === 0) {
-                    list.innerHTML = `
-                        <div class="p-8 text-center rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">
-                            Aún no se ha cobrado ninguna cuenta. Selecciona una mesa con consumo y haz clic en <strong>"Cerrar Cuenta y Generar Ticket"</strong> para ver el registro aquí.
-                        </div>
-                    `;
-                    return;
-                }
-
-                closedTicketsHistory.forEach(ticket => {
-                    const itemsSummary = ticket.items.map(i => `${i.qty}x ${i.name} ($${(i.price * i.qty).toFixed(2)})`).join(' · ');
-                    const card = document.createElement('div');
-                    card.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2';
-                    card.innerHTML = `
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-bold">${escapeHTML(ticket.tableName)}</span>
-                                <span class="text-xs font-semibold text-slate-500">Ticket #${ticket.ticketNumber} · ${escapeHTML(ticket.time)}</span>
-                            </div>
-                            <span class="text-base font-extrabold text-emerald-600">$${ticket.total.toFixed(2)} MXN</span>
-                        </div>
-                        <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(itemsSummary)}</p>
-                    `;
-                    list.appendChild(card);
-                });
-            }
-
-            // ---------------- DELEGACIÓN DE EVENTOS (SIN ONCLICK INLINE) ----------------
-            // 1. Selección de mesa en el croquis
-            floorplanGrid.addEventListener('click', (e) => {
-                const btn = e.target.closest('[data-table-id]');
-                if (!btn) return;
-                selectedTableId = Number(btn.dataset.tableId);
-                renderAll();
-            });
-
-            // 2. Agregar platillo desde el menú del mesero
-            waiterMenuList.addEventListener('click', (e) => {
-                const btn = e.target.closest('[data-menu-id]');
-                if (!btn) return;
-                addDishToSelectedTable(Number(btn.dataset.menuId));
-            });
-
-            // 3. Modificar cantidades (+, -, Eliminar) en la comanda actual
-            currentOrderList.addEventListener('click', (e) => {
-                const btn = e.target.closest('[data-action]');
-                if (!btn) return;
-                const index = Number(btn.dataset.index);
-                const action = btn.dataset.action;
-                modifyOrderQuantity(index, action);
-            });
-
-            // 4. Botón Cerrar Cuenta y Generar Ticket
-            btnCloseTable.addEventListener('click', () => {
-                closeTableAndGenerateTicket();
-            });
-
-            // 5. Despachar orden en Cocina ("Marcar Listo")
-            kitchenOrdersList.addEventListener('click', (e) => {
-                const btn = e.target.closest('[data-kitchen-id]');
-                if (!btn) return;
-                const kitchenId = Number(btn.dataset.kitchenId);
-                const order = kitchenQueue.find(k => k.id === kitchenId);
-                kitchenQueue = kitchenQueue.filter(k => k.id !== kitchenId);
-                renderKitchenQueue();
-                if (order) {
-                    showToast(`Orden lista: ${order.itemName} (${order.tableName})`, 'success');
-                }
-            });
-
-            // 6. Modales de Administrador y Ticket
-            const adminMenuModal = document.getElementById('admin-menu-modal');
-            const adminTicketsModal = document.getElementById('admin-tickets-modal');
-            const ticketModal = document.getElementById('ticket-modal');
-
-            document.getElementById('btn-open-admin-menu').addEventListener('click', () => {
-                renderAdminMenuEditor();
-                adminMenuModal.classList.remove('hidden');
-                adminMenuModal.classList.add('flex');
-            });
-
-            document.getElementById('btn-close-admin-menu').addEventListener('click', () => {
-                adminMenuModal.classList.add('hidden');
-                adminMenuModal.classList.remove('flex');
-            });
-
-            document.getElementById('btn-open-admin-tickets').addEventListener('click', () => {
-                renderAdminTicketsHistory();
-                adminTicketsModal.classList.remove('hidden');
-                adminTicketsModal.classList.add('flex');
-            });
-
-            document.getElementById('btn-close-admin-tickets').addEventListener('click', () => {
-                adminTicketsModal.classList.add('hidden');
-                adminTicketsModal.classList.remove('flex');
-            });
-
-            document.getElementById('btn-close-ticket-modal').addEventListener('click', () => {
-                ticketModal.classList.add('hidden');
-                ticketModal.classList.remove('flex');
-            });
-
-            // Cerrar modales al hacer clic en el fondo oscuro
-            [adminMenuModal, adminTicketsModal, ticketModal].forEach(modal => {
-                modal.addEventListener('click', (e) => {
-                    if (e.target === modal) {
-                        modal.classList.add('hidden');
-                        modal.classList.remove('flex');
-                    }
-                });
-            });
-
-            // 7. Formulario Agregar Nuevo Platillo en Admin
-            document.getElementById('form-add-menu-item').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const nameInput = document.getElementById('new-item-name');
-                const categoryInput = document.getElementById('new-item-category');
-                const priceInput = document.getElementById('new-item-price');
-
-                const name = nameInput.value.trim();
-                const category = categoryInput.value;
-                const price = parseFloat(priceInput.value);
-
-                if (!name || isNaN(price) || price <= 0) return;
-
-                menuItems.push({
-                    id: Date.now(),
-                    name,
-                    price,
-                    category
-                });
-
-                nameInput.value = '';
-                priceInput.value = '';
-                renderAdminMenuEditor();
-                renderAll();
-                showToast(`"${name}" agregado al menú digital`, 'success');
-            });
-
-            // 8. Editar nombre/precio o Eliminar platillo en Admin (Delegación)
-            const adminMenuList = document.getElementById('admin-menu-items-list');
-
-            adminMenuList.addEventListener('change', (e) => {
-                if (e.target.matches('[data-edit-name-id]')) {
-                    const id = Number(e.target.dataset.editNameId);
-                    const newName = e.target.value.trim();
-                    const item = menuItems.find(m => m.id === id);
-                    if (item && newName) {
-                        item.name = newName;
-                        renderAll();
-                        showToast(`Nombre actualizado a "${newName}"`, 'success');
-                    } else {
-                        renderAdminMenuEditor();
-                    }
-                } else if (e.target.matches('[data-edit-price-id]')) {
-                    const id = Number(e.target.dataset.editPriceId);
-                    const newPrice = parseFloat(e.target.value);
-                    const item = menuItems.find(m => m.id === id);
-                    if (item && !isNaN(newPrice) && newPrice > 0) {
-                        item.price = newPrice;
-                        renderAll();
-                        showToast(`Precio de "${item.name}" actualizado a $${newPrice}`, 'success');
-                    } else {
-                        renderAdminMenuEditor();
-                    }
-                }
-            });
-
-            adminMenuList.addEventListener('click', (e) => {
-                const delBtn = e.target.closest('[data-delete-menu-id]');
-                if (!delBtn) return;
-                const id = Number(delBtn.dataset.deleteMenuId);
-                const item = menuItems.find(m => m.id === id);
-                menuItems = menuItems.filter(m => m.id !== id);
-                renderAdminMenuEditor();
-                renderAll();
-                if (item) {
-                    showToast(`"${item.name}" eliminado del menú`, 'danger');
-                }
-            });
-
-            // 9. Formulario de Contacto Comercial
-            const leadForm = document.getElementById('lead-form');
-            const leadSuccess = document.getElementById('lead-success');
-
-            leadForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                leadForm.classList.add('hidden');
-                leadSuccess.classList.remove('hidden');
-                showToast('Solicitud de demostración enviada correctamente', 'success');
-            });
-
-            document.getElementById('btn-reset-lead').addEventListener('click', () => {
-                leadForm.reset();
-                leadSuccess.classList.add('hidden');
-                leadForm.classList.remove('hidden');
-            });
-
-            // ---------------- INICIALIZAR INTERFAZ ----------------
-            renderAll();
-        });
-    </script>
+      `).join('');
+      document.getElementById('ticket-modal-total').textContent = formatMoney(total);
+      document.getElementById('modal-ticket').classList.remove('hidden');
+
+      // Guardar en Supabase y actualizar estado local
+      await guardarTicketEnNube(table.name, summaryText, total);
+      state.tickets.unshift({
+        tableName: table.name,
+        summaryText,
+        total,
+        time: nowTime
+      });
+
+      // Liberar mesa (vuelve a verde)
+      table.items = [];
+      renderAll();
+    });
+
+    // Abrir modales de Administrador
+    document.getElementById('btn-open-admin-menu').addEventListener('click', () => {
+      renderAdminMenuModal();
+      document.getElementById('modal-admin-menu').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-open-admin-tickets').addEventListener('click', async () => {
+      await cargarTicketsDesdeNube();
+      document.getElementById('modal-admin-tickets').classList.remove('hidden');
+    });
+
+    // Agregar nuevo platillo desde Administrador
+    document.getElementById('form-add-menu-item').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('new-item-name');
+      const categoryInput = document.getElementById('new-item-category');
+      const priceInput = document.getElementById('new-item-price');
+
+      const name = nameInput.value.trim();
+      const price = parseFloat(priceInput.value);
+      if (!name || isNaN(price) || price <= 0) return;
+
+      const newId = state.menu.length ? Math.max(...state.menu.map(m => m.id)) + 1 : 1;
+      state.menu.push({ id: newId, name, category: categoryInput.value, price });
+
+      nameInput.value = '';
+      priceInput.value = '';
+      renderAdminMenuModal();
+      renderMenu();
+      showToast(`"${name}" agregado al menú`);
+    });
+
+    // Formulario de contacto / prospectos hacia Supabase
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-lead');
+      btn.disabled = true;
+      btn.textContent = 'Enviando solicitud...';
+
+      const nombre = document.getElementById('lead-name').value.trim();
+      const restaurante = document.getElementById('lead-restaurant').value.trim();
+      const telefono = document.getElementById('lead-phone').value.trim();
+      const mesas = document.getElementById('lead-tables').value;
+
+      try {
+        await guardarProspectoEnNube(nombre, restaurante, telefono, mesas);
+        showToast('¡Solicitud guardada en la base de datos! Pronto te contactaremos.');
+        e.target.reset();
+      } catch (err) {
+        console.error(err);
+        showToast('Error al enviar solicitud. Intenta nuevamente.', 'warning');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Solicitar Demostración Gratuita';
+      }
+    });
+
+    // Inicializar vista y cargar historial previo de Supabase
+    renderAll();
+    cargarTicketsDesdeNube();
+  </script>
 </body>
 </html>
